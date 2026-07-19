@@ -1,0 +1,675 @@
+/* =====================================================================
+   [0] EXTERNAL FONTS 웹폰트 연동 (다폰트 / 산돌구름 스펙 적용)
+===================================================================== */
+/* 영문 타자기 폰트 연동 (Kingthings Trypewriter) */
+@import url('https://fonts.cdnfonts.com/css/kingthings-trypewriter');
+
+/* 한글 타자기 폰트 연동 (산돌구름 GF Typing 웹폰트 주소) */
+@import url('https://cdn.sandollcloud.com/fonts/GF-Typing.css');
+
+*{ box-sizing:border-box; }
+
+html,body{
+  margin:0; padding:0;
+  width:100%; height:100%;
+  background: #000000;
+  color: #000000;
+  font-family: 'GF Typing', 'Nanum Gothic Coding', monospace;
+  overflow:hidden;
+}
+img{ max-width:100%; display:block; }
+
+/* 상태 제어용 체크박스는 화면에 노출되지 않도록 완전 은닉 */
+.state-input{
+  position:absolute;
+  width:0; height:0;
+  opacity:0;
+  pointer-events:none;
+}
+
+/* =====================================================================
+   [1] 메인 룸 — 1920x1080 뷰포트 고정 캔버스 영역
+===================================================================== */
+#doc-room{
+  position:fixed;
+  top:50%; left:50%;
+  width:min(100vw, 177.78vh); /* 16:9 강제 비율 계산 */
+  height:min(100vh, 56.25vw);
+  transform:translate(-50%,-50%);
+  background: #000000;
+  overflow:hidden;
+  container-type:size;
+  container-name:canvas;
+}
+
+/* 폴더 배경 레이어 트랜지션 애니메이션 처리 */
+.folder-bg{
+  position:absolute;
+  inset:0;
+  width:100cqw;
+  height:56.25cqw;
+  z-index:0;
+  transition: opacity .6s cubic-bezier(.65,.05,.36,1);
+}
+.folder-bg-closed{ z-index: 1; }
+.folder-bg-open{ opacity:0; z-index: 2; }
+
+/* 표지 스위치 체크 여부에 따라 배경 이미지 투명도 스왑 */
+#cover-open:checked ~ #doc-room .folder-bg-closed{ opacity:0; pointer-events:none; }
+#cover-open:checked ~ #doc-room .folder-bg-open{ opacity:1; }
+
+
+/* =====================================================================
+   [2] 탭 내비게이션 및 index.png 레이어 스택업 제어 (글자 가운데 정렬 완화)
+===================================================================== */
+.tabs{
+  position:absolute;
+  left:0; top:0;
+  width:100cqw; height:9.1146cqw;
+  z-index:10;
+  display:none;
+}
+#cover-open:checked ~ #doc-room .tabs{
+  display:block;
+}
+
+/* 각 글자 라벨 기본 스타일 정의 */
+.tab{
+  position:absolute;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family: 'Kingthings Trypewriter', cursive;
+  font-weight:700;
+  letter-spacing:.06em;
+  color:#4a4238;
+  cursor:pointer;
+  transition: color 0.2s ease;
+}
+
+/* 직접 수정 구역 1: 인덱스 탭 메뉴의 위치 및 반응형 글자 크기 정의 */
+.tab-1{ left:13.0729cqw; top:3.5cqw; width:20.5208cqw; height:5.0521cqw; font-size:2.5cqw; z-index: 20; }
+.tab-2{ left:33.9583cqw; top:4cqw; width:13.2812cqw; height:3.9062cqw; font-size:1.5cqw; }
+.tab-3{ left:47.8646cqw; top:4cqw; width:13.2812cqw; height:3.9062cqw; font-size:1.5cqw; }
+
+/* 라벨 내부의 실제 텍스트 글자 세팅 */
+.tab span {
+  position: relative;
+  z-index: 22;
+  padding-top: 0;
+  transition: font-size 0.2s ease;
+}
+
+/* HTML에 삽입한 index.png 기본 스타일 */
+.tab-idx-img {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  object-fit: fill;
+  z-index: 12;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s cubic-bezier(.65,.05,.36,1);
+  pointer-events: none;
+}
+
+/* --- 라디오 버튼 선택 활성화 상태 시 index.png 위로 해금 및 서치 폰트 효과 --- */
+#tab-info:checked ~ #doc-room .tab-1 { color: #000000; }
+
+#tab-images:checked ~ #doc-room .tab-2 { color: #000000; }
+#tab-images:checked ~ #doc-room .tab-2 span { font-size: 1.15cqw; }
+#tab-images:checked ~ #doc-room .img-gallery {
+  opacity: 1;
+  z-index: 16 !important;
+  transform: translateY(-0.2cqw);
+}
+
+#tab-case:checked ~ #doc-room .tab-3 { color: #000000; }
+#tab-case:checked ~ #doc-room .tab-3 span { font-size: 1.15cqw; }
+#tab-case:checked ~ #doc-room .img-case {
+  opacity: 1;
+  z-index: 16 !important;
+  transform: translateY(-0.2cqw);
+}
+
+/* CRT 이동 링크 */
+.goto-tv{
+  position:absolute;
+  top:4.5833cqw; left:67.1875cqw;
+  font-family: 'Kingthings Trypewriter', cursive; font-size:1.5cqw; color:#ded1bf;
+  cursor:pointer; z-index:20; padding:0.4167cqw 0.3125cqw;
+  border-bottom:0.0521cqw solid transparent;
+  transition:border-color .2s ease;
+}
+.goto-tv:hover{ border-color:#ded1bf; }
+.goto-tv span{ display:inline-block; transition:transform .2s ease; }
+.goto-tv:hover span{ transform:translateX(0.2083cqw); }
+
+
+/* =====================================================================
+   [3] 바인더 속지 서류 내부 실제 콘텐츠 바운딩 박스 크기
+===================================================================== */
+.folder-outer{
+  position:absolute;
+  left:10.9375cqw;
+  top:9.1146cqw;
+  width:76.6667cqw;
+  height:41.7188cqw;
+  z-index:5;
+}
+
+/* 시작 봉인 화면 표지 세팅 */
+.seal{
+  position:absolute; inset:0;
+  z-index:30;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:1.7708cqw;
+  transition: opacity .6s cubic-bezier(.65,.05,.36,1), transform .6s cubic-bezier(.65,.05,.36,1);
+}
+#cover-open:checked ~ #doc-room .seal{
+  opacity:0;
+  transform:translateY(-1.5625cqw);
+  pointer-events:none;
+}
+.seal-eyebrow{
+  font-family: 'Kingthings Trypewriter', cursive; letter-spacing:.14em; font-size:0.875cqw;
+  color:#4a4238; margin:0; position:absolute; top:-0.2604cqw;
+}
+.seal-stamp{
+  width:30.7292cqw;
+  filter: drop-shadow(0 0.1562cqw 0.1042cqw rgba(0,0,0,.15));
+}
+.btn-open{
+  display:flex; align-items:center; justify-content:center;
+  font-family: Georgia, serif; font-weight:700; font-size:1.75cqw; letter-spacing:.04em;
+  color:#ded1bf; background: #b3271c;
+  width:22.3438cqw; height:5.2604cqw; cursor:pointer;
+  box-shadow: 0 0.4167cqw 0 #7c1811, 0 0.7292cqw 1.1458cqw rgba(0, 0, 0, 0.4);
+  transition: transform .15s ease, box-shadow .15s ease;
+  user-select:none;
+}
+.btn-open:hover{ transform:translateY(-0.1042cqw); }
+.btn-open:active{ transform:translateY(0.1042cqw); box-shadow:0 0.2083cqw 0 #7c1811; }
+
+/* 폴더 열기 스위치가 ON 일때만 현재 라디오 버튼 상태 조건별 매칭 패널 노출 */
+.panel{ display:none; width:100%; height:100%; }
+#cover-open:checked ~ #tab-info:checked   ~ #doc-room .panel-info{ display:flex; }
+#cover-open:checked ~ #tab-images:checked ~ #doc-room .panel-images{ display:flex; }
+#cover-open:checked ~ #tab-case:checked   ~ #doc-room .panel-case{ display:flex; }
+
+
+/* =====================================================================
+   TAB 1: INFO 속성 스타일 정의 (요청 가이드 반영 레이아웃)
+===================================================================== */
+.panel-info {
+  padding: 3.5cqw 6cqw 4cqw;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+/* 상단 검은색 타이틀 바 */
+.panel-info .bar-top {
+  background: #000000;
+  height: 3.2cqw;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 3cqw;
+}
+.panel-info .bar-top span {
+  color: #ffffff;
+  font-family: 'Kingthings Trypewriter', cursive;
+  font-size: 1.5cqw;
+  letter-spacing: 0.15em;
+  font-weight: bold;
+}
+
+/* 프로필 본문 레이아웃 구조 */
+.info-body {
+  display: flex;
+  gap: 3.5cqw;
+  align-items: flex-start;
+  width: 100%;
+  padding: 0 1cqw;
+}
+
+/* 좌측 정사각형 사진 슬롯 */
+.photo-slot {
+  width: 15.5cqw;
+  height: 15.5cqw;
+  flex: 0 0 auto;
+  background: #8d8d8d;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 1cqw rgba(0,0,0,0.2);
+}
+.photo-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+.photo-fallback {
+  font-family: 'Kingthings Trypewriter', cursive;
+  font-size: 3.5cqw;
+  color: #000000;
+  font-weight: bold;
+  z-index: 1;
+}
+
+/* 우측 텍스트 정보 구역 */
+.field-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding-top: 0.2cqw;
+}
+
+/* 각 텍스트 한 줄 라인 */
+.info-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 1.1cqw;
+  font-family: 'GF Typing', monospace;
+  font-size: 1.25cqw;
+  color: #000000;
+  line-height: 1.4;
+}
+.name-row {
+  margin-bottom: 0.6cqw;
+}
+
+.field-label {
+  font-weight: bold;
+  margin-right: 0.5cqw;
+  flex-shrink: 0;
+}
+.field-value {
+  font-weight: normal;
+}
+
+/* 이름 아래 길게 들어가는 가로 구분선 */
+.info-divider {
+  border: none;
+  border-top: 0.08cqw solid #707070;
+  width: 95%;
+  margin: 0 0 1.5cqw 0;
+  align-self: flex-start;
+}
+
+.bar-bottom {
+  margin-top: auto;
+  height: 1cqw;
+}
+
+
+/* =====================================================================
+   TAB 2: GALLERY 서류 속성 스타일 정의
+===================================================================== */
+.panel-images {
+  display: none;
+  width: 100%;
+  height: 100%;
+  padding: 3.5cqw 6cqw 4cqw;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.gallery-title {
+  text-align: center;
+  font-family: 'Kingthings Trypewriter', cursive;
+  letter-spacing: .3em;
+  font-size: 1.3cqw;
+  color: #000000;
+  margin: 0 0 1.5cqw 0;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2cqw;
+  flex: 1;
+  min-height: 0;
+}
+
+.g-cell {
+  aspect-ratio: 1.25 / 1;
+  background: #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Kingthings Trypewriter', cursive;
+  font-size: 1.0833cqw;
+  color: #2a2a2a;
+  cursor: pointer;
+  box-shadow: 0 0.3cqw 0.8cqw rgba(0,0,0,0.15);
+}
+.g-cell:hover { filter: brightness(0.9); transform: translateY(-0.1cqw); }
+
+
+/* =====================================================================
+   ★ TAB 3: CASE 사건보고서 속성 디자인 정의 (원상 복구 고정)
+===================================================================== */
+.panel-case{ padding:0.3125cqw 3.125cqw 1.25cqw; flex-direction:column; gap:0.8333cqw; }
+.case-card{ position:relative; flex:1; min-height:0; }
+.case-photo{
+  position:absolute; top:-0.7292cqw; left:0.3125cqw; width:7.8125cqw; height:9.8958cqw;
+  background: #8d8d8d; display:flex; align-items:center; justify-content:center;
+  font-family: 'Kingthings Trypewriter', cursive; font-size:1cqw; color:#2a2a2a;
+  transform: rotate(-7deg); box-shadow: 0 0.625cqw 1.0417cqw rgba(0,0,0,.4); z-index:2;
+  object-fit: cover;
+}
+.bar-case{
+  margin:0; height:2.7083cqw; display:flex; align-items:center;
+  padding-left:9.8958cqw; font-size:0.875cqw; letter-spacing:.03em;
+  font-family: 'Kingthings Trypewriter', cursive; color: #ffffff;
+}
+.case-white{
+  height:calc(100% - 2.7083cqw); background:#fdfdfc;
+  border:0.0521cqw solid rgba(32,28,22,0.25); border-top:none;
+  padding:1.1458cqw 1.3542cqw 1.1458cqw 9.8958cqw; overflow:hidden;
+}
+.case-white p{ font-family: 'GF Typing', monospace; font-size:0.8333cqw; line-height:1.8; color: #4a4238; margin:0 0 0.625cqw; }
+
+.hidden-tape{
+  display:inline-block; font-size:0.6667cqw; letter-spacing:0.0521cqw; color: #4a4238;
+  opacity:.45; padding:0.1042cqw 0.3125cqw; border:0.0521cqw solid rgba(32,28,22,0.25);
+  border-radius:0.1042cqw; cursor:pointer; transition: all .2s ease;
+}
+.hidden-tape:hover{ opacity:1; color: #b3271c; border-color: #b3271c; }
+
+#tape1-found:checked ~ #doc-room .tape-mark-1,
+#tape2-found:checked ~ #doc-room .tape-mark-2,
+#tape3-found:checked ~ #doc-room .tape-mark-3{
+  opacity:1; color:#fff; background: #b3271c; border-color: #b3271c;
+}
+
+.record-status{ font-family: 'Kingthings Trypewriter', cursive; font-size:0.7083cqw; letter-spacing:.08em; color: #4a4238; }
+.flag{ font-family: 'GF Typing', monospace; font-style:normal; }
+.flag-found{ display:none; color: #b3271c; }
+
+#tape1-found:checked ~ #doc-room .flag-unknown.flag-1,
+#tape2-found:checked ~ #doc-room .flag-unknown.flag-2,
+#tape3-found:checked ~ #doc-room .flag-unknown.flag-3{ display:none; }
+
+#tape1-found:checked ~ #doc-room .flag-found.flag-1,
+#tape2-found:checked ~ #doc-room .flag-found.flag-2,
+#tape3-found:checked ~ #doc-room .flag-found.flag-3{ display:inline; }
+
+
+/* =====================================================================
+   [4] 갤러리 이미지 모달 전용 디자인 (좌 이미지 / 우 텍스트 완벽 차단 구조)
+===================================================================== */
+.gal-modal-container {
+  position: absolute; inset: 0;
+  pointer-events: none; z-index: 300;
+}
+.gal-modal {
+  position: fixed; inset: 0;
+  background: rgba(5, 5, 5, 0.92);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+/* 1번~6번 체크박스 활성화 상태 연동 */
+#gal1-open:checked ~ .gal-modal-container .g-modal-1,
+#gal2-open:checked ~ .gal-modal-container .g-modal-2,
+#gal3-open:checked ~ .gal-modal-container .g-modal-3,
+#gal4-open:checked ~ .gal-modal-container .g-modal-4,
+#gal5-open:checked ~ .gal-modal-container .g-modal-5,
+#gal6-open:checked ~ .gal-modal-container .g-modal-6 {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* 상하 2장 및 단독 이미지 최대 배율 제한 보정 */
+.g-modal-2 .gal-modal-left img,
+.g-modal-3 .gal-modal-left img,
+.g-modal-5 .gal-modal-left img,
+.g-modal-6 .gal-modal-left img {
+  max-height: 18.5cqw;
+}
+
+.g-modal-1 .gal-modal-left img,
+.g-modal-4 .gal-modal-left img {
+  max-height: 38cqw;
+}
+
+/* 상세페이지 레이아웃 테이블을 통한 좌우 강제 분할 (스크롤 절대 방지) */
+.gal-modal-body {
+  display: table;
+  width: 75cqw;
+  height: 42cqw;
+  max-height: 85vh;
+  table-layout: fixed;
+  background: transparent;
+  position: relative;
+  overflow: hidden !important;
+  padding: 0;
+}
+
+/* 왼쪽 구역: 이미지 영역 */
+.gal-modal-left {
+  display: table-cell;
+  vertical-align: middle;
+  text-align: center;
+  width: 50%;
+  height: 100%;
+  padding: 1cqw 2cqw;
+  background: transparent;
+}
+
+/* 상하 2장 구조 간격 세팅 */
+.gal-modal-left img {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+.gal-modal-left img:not(:last-child) {
+  margin-bottom: 1.5cqw;
+}
+
+/* 오른쪽 구역: 설명 텍스트 구역 */
+.gal-modal-right {
+  display: table-cell;
+  vertical-align: middle;
+  width: 50%;
+  height: 100%;
+  padding: 2cqw 3cqw;
+  background: transparent;
+  text-align: left;
+}
+
+.gal-detail-text {
+  width: 100%;
+}
+.gal-detail-text h3 {
+  margin-top: 0;
+  font-family: 'Kingthings Trypewriter', cursive;
+  color: #ffffff;
+  font-size: 2.2cqw;
+  border-bottom: 0.15cqw solid #b3271c;
+  padding-bottom: 0.8cqw;
+  margin-bottom: 1.2cqw;
+}
+.gal-detail-text p {
+  font-family: 'GF Typing', monospace;
+  font-size: 1.1cqw;
+  line-height: 1.75;
+  color: #cccccc;
+  margin: 0;
+}
+.gal-detail-text a {
+  color: #ff4a4a;
+  text-decoration: underline;
+}
+.gal-detail-text a:hover {
+  color: #ffffff;
+}
+
+/* 상세페이지 이탈 및 퇴장 전용 X 키 (우측 상단 완벽 고정) */
+.gal-modal-close {
+  position: absolute;
+  top: -1cqw;
+  right: -0.5cqw;
+  font-size: 3.8cqw;
+  color: #ffffff;
+  cursor: pointer;
+  line-height: 1;
+  font-weight: 300;
+  user-select: none;
+  z-index: 310;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+.gal-modal-close:hover { transform: scale(1.1) rotate(90deg); color: #b3271c; }
+
+
+/* =====================================================================
+   [5] CRT 방 (브라운관 연동)
+===================================================================== */
+#tv-room{
+  position:fixed;
+  top:50%; left:50%;
+  width:min(100vw, 177.78vh);
+  height:min(100vh, 56.25vw);
+  transform:translate(-50%,-50%);
+  display:none;
+  padding: 4cqw 0 2cqw;
+  flex-direction:column;
+  align-items:center;
+  background:radial-gradient(ellipse at 50% 0%, #201d18 0%, #000000 70%);
+  overflow:hidden;
+  container-type:size;
+  container-name:canvas;
+}
+
+#show-tv:checked ~ #doc-room{ display:none; }
+#show-tv:checked ~ #tv-room{ display:flex; }
+
+.back-link{
+  align-self:flex-start;
+  margin-left:6cqw;
+  font-family: 'Kingthings Trypewriter', cursive;
+  font-size:1.5cqw;
+  color: #ffffff;
+  cursor:pointer;
+  margin-bottom:1.5cqw;
+  border-bottom:0.0521cqw solid transparent;
+  transition:border-color .2s ease;
+}
+.back-link:hover{ border-color: #ffffff; }
+
+.tv-stage{
+  width:90cqw;
+  display:flex;
+  gap:5cqw;
+  align-items:center;
+  justify-content:center;
+  flex:1;
+}
+
+.crt{
+  position:relative;
+  width:46cqw;
+  aspect-ratio: 1130 / 994;
+}
+.crt-frame{ position:absolute; inset:0; width:100%; height:100%; z-index:3; pointer-events:none; }
+
+.crt-screen{
+  position:absolute;
+  left:10.5%; top:10%; right:10.5%; bottom:29.5%;
+  background: #000000;
+  overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+  z-index:1;
+}
+
+.crt-idle{
+  font-family: 'Kingthings Trypewriter', cursive;
+  font-size:1.1cqw;
+  letter-spacing:.1em;
+  color:#3a3a3a;
+  z-index:1;
+  animation: blink 2.4s steps(1) infinite;
+}
+@keyframes blink{ 50%{ opacity:.2; } }
+
+.crt-static{
+  position:absolute; inset:0;
+  background: repeating-linear-gradient(0deg, rgba(255,255,255,.04) 0 0.0521cqw, transparent 0.0521cqw 0.1562cqw);
+  mix-blend-mode:screen;
+  opacity:.4;
+  z-index:2;
+  pointer-events:none;
+}
+
+.tv-video-wrapper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+.tv-video-wrapper iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+#tape1-play:checked ~ #tv-room .video-slot-1,
+#tape2-play:checked ~ #tv-room .video-slot-2,
+#tape3-play:checked ~ #tv-room .video-slot-3 {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+  z-index: 4;
+}
+
+#tape1-play:checked ~ #tv-room .crt-idle,
+#tape2-play:checked ~ #tv-room .crt-idle,
+#tape3-play:checked ~ #tv-room .crt-idle{ display:none; }
+
+.shelf{
+  position:relative;
+  width:34cqw;
+  aspect-ratio: 974 / 1062;
+}
+.shelf-frame{ position:absolute; inset:0; width:100%; height:100%; z-index:2; pointer-events:none; }
+
+.tape-slot{
+  position:absolute;
+  left:15.5%; width:66.5%; height:8.6%;
+  display:flex; align-items:center; justify-content:center;
+  font-family: 'Kingthings Trypewriter', cursive;
+  font-size:0.9cqw;
+  font-weight:700;
+  letter-spacing:.08em;
+  color:#111;
+  background: linear-gradient(180deg,#8f8f8f,#5c5c5c);
+  cursor:not-allowed;
+  filter:grayscale(1);
+  opacity:.4;
+  pointer-events:none;
+  z-index:1;
+  transition: opacity .3s ease, filter .3s ease;
+}
+.slot-1{ top:15.2%; }
+.slot-2{ top:29.4%; }
+.slot-3{ top:43.6%; }
+
+#tape1-found:checked ~ #tv-room .slot-1,
+#tape2-found:checked ~ #tv-room .slot-2,
+#tape3-found:checked ~ #tv-room .slot-3{
+  filter:none; opacity:1; cursor:pointer; pointer-events:auto;
+  background: linear-gradient(180deg,#b3271c,#7c1811);
+  color:#fff;
+}

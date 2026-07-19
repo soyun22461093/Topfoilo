@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CASE FILE — Kaywon University of Art &amp; Design</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Nanum+Gothic+Coding:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- =====================================================================
+     [1] STATE INPUTS : 자바스크립트 대신 CSS로 상태를 제어하는 핵심 토글 스위치들
+===================================================================== -->
+
+<!-- [폴더 열기 스위치] -->
+<input type="checkbox" id="cover-open" class="state-input">
+
+<!-- [탭 내비게이션 스위치] -->
+<input type="radio" name="tab" id="tab-info" class="state-input" checked>
+<input type="radio" name="tab" id="tab-images" class="state-input">
+<input type="radio" name="tab" id="tab-case" class="state-input">
+
+<!-- [CRT 방 이동 스위치] -->
+<input type="checkbox" id="show-tv" class="state-input">
+
+<!-- [테이프 획득 스위치] -->
+<input type="checkbox" id="tape1-found" class="state-input">
+<input type="checkbox" id="tape2-found" class="state-input">
+<input type="checkbox" id="tape3-found" class="state-input">
+
+<!-- [테이프 재생 스위치] -->
+<input type="checkbox" id="tape1-play" class="state-input">
+<input type="checkbox" id="tape2-play" class="state-input">
+<input type="checkbox" id="tape3-play" class="state-input">
+
+<!-- [갤러리 상세 모달 스위치] 6구 축소 및 공유 매칭에 필요한 스위치만 유지 -->
+<input type="checkbox" id="gal1-open" class="state-input gallery-trigger">
+<input type="checkbox" id="gal2-open" class="state-input gallery-trigger">
+<input type="checkbox" id="gal3-open" class="state-input gallery-trigger">
+<input type="checkbox" id="gal4-open" class="state-input gallery-trigger">
+<input type="checkbox" id="gal5-open" class="state-input gallery-trigger">
+<input type="checkbox" id="gal6-open" class="state-input gallery-trigger">
+
+
+<!-- =====================================================================
+     [2] 메인 룸 — 기밀서류 바인더 (INFO / GALLERY / CASE)
+===================================================================== -->
+<div id="doc-room">
+
+  <!-- 폴더 배경 이미지 -->
+  <img class="folder-bg folder-bg-closed" src="img/start_folder.png" alt="닫힌 기밀서류 폴더 표지">
+  <img class="folder-bg folder-bg-open" src="img/open_folder.png" alt="열린 폴더 속지">
+
+  <!-- 인덱스 탭 메뉴 -->
+  <nav class="tabs">
+    <label for="tab-info" class="tab tab-1">INFO</label>
+    <label for="tab-images" class="tab tab-2">GALLERY</label>
+    <label for="tab-case" class="tab tab-3">CASE</label>
+    <label for="show-tv" class="goto-tv">Go to CRT Room <span>&rarr;</span></label>
+  </nav>
+
+  <!-- 실제 종이 서류 내부 콘텐츠 영역 -->
+  <div class="folder-outer">
+
+    <!-- [시작화면 봉인 오버레이] -->
+    <div class="seal">
+      <p class="seal-eyebrow">CASE № 2026-09</p>
+      <img class="seal-stamp" src="img/top_mark.png" alt="TOP SECRET 스탬프">
+      <label for="cover-open" class="btn-open">DO NOT OPEN</label>
+    </div>
+
+    <!-- -----------------------------------------
+         TAB 1. INFO 패널 (이식 가이드 반영 완료)
+         ----------------------------------------- -->
+    <article class="panel panel-info">
+      <header class="bar bar-top">
+        <span>TOP SECRET CODENAME</span>
+      </header>
+      <div class="info-body">
+        <div class="photo-slot">
+          <img src="img/profile.png" alt="IMG" onerror="this.style.display='none';">
+          <span class="photo-fallback">IMG</span>
+        </div>
+        <div class="field-col">
+          <div class="info-row name-row">
+            <span class="field-label">이름:</span>
+            <span class="field-value">임소윤</span>
+          </div>
+          <hr class="info-divider">
+          <div class="info-row">
+            <span class="field-label">나이:</span>
+            <span class="field-value">2005년생</span>
+          </div>
+          <div class="info-row">
+            <span class="field-label">학과:</span>
+            <span class="field-value">디지털미디어 디자인과</span>
+          </div>
+          <div class="info-row">
+            <span class="field-label">취미:</span>
+            <span class="field-value">불명</span>
+          </div>
+        </div>
+      </div>
+      <footer class="bar-bottom"></footer>
+    </article>
+
+    <!-- -----------------------------------------
+         TAB 2. GALLERY 패널 (6구 3x2 구조 및 공유 스위치 반영)
+         ----------------------------------------- -->
+    <article class="panel panel-images">
+      <h3 class="gallery-title">PROJECT GALLERY</h3>
+      <div class="gallery-grid">
+        <label for="gal1-open" class="g-cell"><img src="img/g1.png" alt="1번 이미지"></label>
+        <label for="gal2-open" class="g-cell"><img src="img/g2.png" alt="2번 이미지"></label>
+        <label for="gal3-open" class="g-cell"><img src="img/g3.png" alt="3번 이미지"></label>
+        <label for="gal4-open" class="g-cell"><img src="img/g4.png" alt="4번 이미지"></label>
+        <label for="gal5-open" class="g-cell"><img src="img/g5.png" alt="5번 이미지"></label>
+        <label for="gal6-open" class="g-cell"><img src="img/g6.png" alt="6번 이미지"></label>
+      </div>
+    </article>
+
+    <!-- -----------------------------------------
+         TAB 3. CASE 패널
+         ----------------------------------------- -->
+    <article class="panel panel-case">
+
+      <!-- 사건 카드 1 -->
+      <section class="case-card">
+        <img class="case-photo" src="img/c1.png" alt="사건 1 이미지">
+        <header class="bar bar-case">CASE #01 : 급조 장산범 01</header>
+        <div class="case-white">
+          <p>
+            CASE 01 장산범,
+            <label for="tape1-found" class="hidden-tape tape-mark-1" title="증거 확보">▮▯</label>
+            테이프로 사건을 확인해보세요
+          </p>
+          <span class="record-status">STATUS:
+            <b class="flag flag-unknown flag-1">UNKNOWN</b><b class="flag flag-found flag-1">확보됨</b>
+          </span>
+        </div>
+      </section>
+
+      <!-- 사건 카드 2 -->
+      <section class="case-card">
+        <img class="case-photo" src="img/c2.png" alt="사건 2 이미지">
+        <header class="bar bar-case">CASE #02 : 시리어스게임 BOTTLED UP 02</header>
+        <div class="case-white">
+          <p>CASE 02 시리어스게임, <label for="tape2-found" class="hidden-tape tape-mark-2" title="증거 확보">▮▯</label>테이프로 사건을 확인해보세요</p>
+          <span class="record-status">STATUS:
+            <b class="flag flag-unknown flag-2">UNKNOWN</b><b class="flag flag-found flag-2">확보됨</b>
+          </span>
+        </div>
+      </section>
+
+      <!-- 사건 카드 3 -->
+      <section class="case-card">
+        <img class="case-photo" src="img/c3.png" alt="사건 3 이미지">
+        <header class="bar bar-case">CASE #03 : Unity Shooting Game 03</header>
+        <div class="case-white">
+          <p>마지막 사건 기록, CASE 03 유니티,<label for="tape3-found" class="hidden-tape tape-mark-3" title="증거 확보">▮▯</label>테이프로 사건을 확인해보세요</p>
+          <span class="record-status">STATUS:
+            <b class="flag flag-unknown flag-3">UNKNOWN</b><b class="flag flag-found flag-3">확보됨</b>
+          </span>
+        </div>
+      </section>
+
+    </article>
+
+  </div><!-- /.folder-outer -->
+</div><!-- /#doc-room -->
+
+<!-- =====================================================================
+     [3] 갤러리 이미지 클릭 시 뜨는 상세페이지 모달 그룹 (1:1 매칭 완벽 정돈)
+===================================================================== -->
+<div class="gal-modal-container">
+
+  <!-- ★ 1번 모달 (1번 클릭 시) -->
+  <div class="gal-modal g-modal-1">
+    <div class="gal-modal-body">
+      <label for="gal1-open" class="gal-modal-close">&times;</label>
+      <div class="gal-modal-left">
+        <img src="img/g1.png" alt="1번 이미지">
+      </div>
+      <div class="gal-modal-right">
+        <div class="gal-detail-text">
+          <h3>PROJECT DETAIL 01</h3>
+          <p>1번 프로젝트의 상세 내용 입력 구역입니다.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ★ 2번 모달 (2번 클릭 시) -->
+  <div class="gal-modal g-modal-2">
+    <div class="gal-modal-body">
+      <label for="gal2-open" class="gal-modal-close">&times;</label>
+      <div class="gal-modal-left">
+        <img src="img/g2.png" alt="2번 원본 이미지">
+        <img src="img/g5.png" alt="5번 원본 이미지">
+      </div>
+      <div class="gal-modal-right">
+        <div class="gal-detail-text">
+          <h3>PROJECT P5js Pie Game 02 &amp; 05</h3>
+          <p><a href="https://editor.p5js.org/22461093/full/KLVsmUfPM" target="_blank">파이 만들기 게임 체험하기</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ★ 3번 모달 (3번 클릭 시) -->
+  <div class="gal-modal g-modal-3">
+    <div class="gal-modal-body">
+      <label for="gal3-open" class="gal-modal-close">&times;</label>
+      <div class="gal-modal-left">
+        <img src="img/g3.png" alt="3번 원본 이미지">
+        <img src="img/g6.png" alt="6번 원본 이미지">
+      </div>
+      <div class="gal-modal-right">
+        <div class="gal-detail-text">
+          <h3>PROJECT React Website 03 &amp; 06</h3>
+          <p>3번 및 6번 프로젝트 공통 세부 기술 내용 영역입니다.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ★ 4번 모달 (4번 클릭 시) -->
+  <div class="gal-modal g-modal-4">
+    <div class="gal-modal-body">
+      <label for="gal4-open" class="gal-modal-close">&times;</label>
+      <div class="gal-modal-left">
+        <img src="img/g4.png" alt="4번 이미지">
+      </div>
+      <div class="gal-modal-right">
+        <div class="gal-detail-text">
+          <h3>PROJECT After Effect 04</h3>
+          <p>4번 애프터 이펙트 영상 프로젝트 상세 영역입니다.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ★ 5번 모달 (5번 클릭 시) -->
+  <div class="gal-modal g-modal-5">
+    <div class="gal-modal-body">
+      <label for="gal5-open" class="gal-modal-close">&times;</label>
+      <div class="gal-modal-left">
+        <img src="img/g2.png" alt="2번 원본 이미지">
+        <img src="img/g5.png" alt="5번 원본 이미지">
+      </div>
+      <div class="gal-modal-right">
+        <div class="gal-detail-text">
+          <h3>PROJECT P5js Pie Game 02 &amp; 05</h3>
+          <p><a href="https://editor.p5js.org/22461093/full/KLVsmUfPM" target="_blank">파이 만들기 게임 체험하기</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ★ 6번 모달 (6번 클릭 시) -->
+  <div class="gal-modal g-modal-6">
+    <div class="gal-modal-body">
+      <label for="gal6-open" class="gal-modal-close">&times;</label>
+      <div class="gal-modal-left">
+        <img src="img/g3.png" alt="3번 원본 이미지">
+        <img src="img/g6.png" alt="6번 원본 이미지">
+      </div>
+      <div class="gal-modal-right">
+        <div class="gal-detail-text">
+          <h3>PROJECT React Website 03 &amp; 06</h3>
+          <p>3번 및 6번 프로젝트 공통 세부 기술 내용 영역입니다.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /.gal-modal-container 마감 -->
+
+<!-- =====================================================================
+     03. CRT 방
+===================================================================== -->
+<div id="tv-room">
+  <label for="show-tv" class="back-link">Back to Secret Files</label>
+
+  <div class="tv-stage">
+
+    <!-- CRT TV 장치 -->
+    <div class="crt">
+      <img class="crt-frame" src="img/video.png" alt="CRT 텔레비전 외관 프레임">
+
+      <div class="crt-screen">
+        <div class="crt-static"></div>
+        <p class="crt-idle">NO SIGNAL — INSERT TAPE</p>
+
+        <div class="tv-video-wrapper video-slot-1">
+          <iframe src="https://www.youtube.com/embed/SjHOvVCxXY4?enablejsapi=1&rel=0" title="CASE 01 플레이어" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+        </div>
+
+        <div class="tv-video-wrapper video-slot-2">
+          <iframe src="https://www.youtube.com/embed/ubn3HCLjv_Q?enablejsapi=1&rel=0" title="CASE 02 플레이어" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+        </div>
+
+        <div class="tv-video-wrapper video-slot-3">
+          <iframe src="https://www.youtube.com/embed/XtRf5U8qwo0?enablejsapi=1&rel=0" title="CASE 03 플레이어" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+        </div>
+      </div>
+    </div>
+
+    <!-- 비디오 테이프 보관함 Rack -->
+    <div class="shelf">
+      <img class="shelf-frame" src="img/tapes.png" alt="테이프 보관함">
+      <label for="tape1-play" class="tape-slot slot-1"><span>CASE 01 TAPE</span></label>
+      <label for="tape2-play" class="tape-slot slot-2"><span>CASE 02 TAPE</span></label>
+      <label for="tape3-play" class="tape-slot slot-3"><span>CASE 03 TAPE</span></label>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>
